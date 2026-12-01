@@ -875,3 +875,6 @@ img{max-width:100%}
 
 /* ── v15 시공스케줄 배정 도우미 (기존 색과 겹치지 않는 남색 계열) ── */
 .ik-app-schedule{--ik-accent:#3A4796;--ik-accent-ink:#2A3473;--ik-accent-soft:#ECEEF8}
+
+/* ── v16 오집 정산 수집 (기존 색과 겹치지 않는 올리브 계열) ── */
+.ik-app-ohouse{--ik-accent:#687A1E;--ik-accent-ink:#4D5B14;--ik-accent-soft:#F1F4E1}
