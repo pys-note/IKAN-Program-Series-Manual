@@ -872,3 +872,6 @@ img{max-width:100%}
 .ik-apps-menu hr+.ik-apps-group{border-top:0;margin-top:0}
 .ik-apps-menu{max-height:min(78vh,720px);overflow:auto}
 @media print{.hub-group-head{break-after:avoid}}
+
+/* ── v15 시공스케줄 배정 도우미 (기존 색과 겹치지 않는 남색 계열) ── */
+.ik-app-schedule{--ik-accent:#3A4796;--ik-accent-ink:#2A3473;--ik-accent-soft:#ECEEF8}

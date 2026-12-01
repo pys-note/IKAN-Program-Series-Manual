@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+  <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF0F7"/></linearGradient>
+  <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A58AE"/><stop offset="1" stop-color="#2A3473"/></linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC94D"/><stop offset="1" stop-color="#E99A0C"/></linearGradient>
+  <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8C95AB"/><stop offset=".5" stop-color="#F4F6FA"/><stop offset="1" stop-color="#8C95AB"/></linearGradient>
+  <filter id="blur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="128" cy="230" rx="100" ry="9" fill="#0B1222" opacity=".28" filter="url(#blur6)"/>
+<!-- calendar card -->
+<rect x="26" y="40" width="204" height="182" rx="18" fill="url(#card)" stroke="#2A3473" stroke-width="2.4"/>
+<path d="M26 58 a18 18 0 0 1 18 -18 h168 a18 18 0 0 1 18 18 v24 h-204 z" fill="url(#top)"/>
+<rect x="40" y="52" width="72" height="8" rx="4" fill="#FFFFFF" opacity=".9"/>
+<rect x="40" y="66" width="44" height="6" rx="3" fill="#AEB7E3"/>
+<g fill="url(#ring)" stroke="#4B5470" stroke-width="1.4"><rect x="74" y="24" width="12" height="30" rx="6"/><rect x="170" y="24" width="12" height="30" rx="6"/></g>
+<!-- hour grid -->
+<g stroke="#D3D8E6" stroke-width="1.4"><path d="M84 92 V210"/><path d="M122 92 V210"/><path d="M160 92 V210"/><path d="M198 92 V210"/></g>
+<rect x="200" y="92" width="22" height="118" fill="#F6D9D9" opacity=".7"/>
+<g stroke="#E7AFAF" stroke-width="2"><path d="M202 100 l18 -6"/><path d="M202 118 l18 -6"/><path d="M202 136 l18 -6"/><path d="M202 154 l18 -6"/><path d="M202 172 l18 -6"/><path d="M202 190 l18 -6"/><path d="M202 208 l18 -6"/></g>
+<!-- lanes -->
+<g font-family="sans-serif"><circle cx="44" cy="112" r="6" fill="#C8562E"/><circle cx="44" cy="152" r="6" fill="#2E6CB5"/><circle cx="44" cy="192" r="6" fill="#23845F"/></g>
+<g stroke="#9AA3BA" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round"><path d="M58 112 H92"/><path d="M58 152 H128"/><path d="M58 192 H76"/><path d="M146 192 H156"/></g>
+<rect x="94" y="102" width="56" height="20" rx="5" fill="#F7DCD0" stroke="#C8562E" stroke-width="1.6"/>
+<rect x="78" y="182" width="66" height="20" rx="5" fill="#D6ECE2" stroke="#23845F" stroke-width="1.6"/>
+<!-- new job (amber) -->
+<rect x="122" y="137" width="70" height="30" rx="7" fill="#F2A900" opacity=".55" filter="url(#glow)"/>
+<rect x="130" y="141" width="62" height="22" rx="6" fill="url(#amber)" stroke="#B36F00" stroke-width="1.8"/>
+<rect x="138" y="147" width="26" height="5" rx="2.5" fill="#FFFFFF" opacity=".85"/>
+<rect x="138" y="155" width="16" height="4" rx="2" fill="#8A5600" opacity=".6"/>
+<!-- check badge -->
+<circle cx="206" cy="58" r="20" fill="#FFFFFF" stroke="#2A3473" stroke-width="2.4"/>
+<path d="M196 58 l7 7 l13 -14" fill="none" stroke="#1E9E64" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
