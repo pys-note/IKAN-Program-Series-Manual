@@ -5,6 +5,8 @@
     get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 저장 불가 환경 */ } }
   };
+  /* 처음 열 때는 바로 그 자리로, 그 뒤 목차 이동은 부드럽게 */
+  window.addEventListener('load', function () { window.setTimeout(function () { document.documentElement.classList.add('ik-smooth'); }, 50); });
   var norm = function (s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
   var index = window.IKAN_INDEX || { programs: [], entries: [], synonyms: [] };
 
@@ -97,6 +99,12 @@
       if (e.key === 'Enter') { var a = box.querySelector('a'); if (a) { e.preventDefault(); window.location.href = a.getAttribute('href'); } }
       if (e.key === 'Escape') { q.value = ''; run(); }
     });
+    var go = document.querySelector('[data-hub-go]');
+    if (go) go.addEventListener('click', function (e) {
+      e.preventDefault(); run();
+      var a = box.querySelector('a');
+      if (a) window.location.href = a.getAttribute('href'); else q.focus();
+    });
     document.querySelectorAll('[data-hint]').forEach(function (b) {
       b.addEventListener('click', function () { q.value = b.getAttribute('data-hint'); run(); q.focus(); });
     });
@@ -186,25 +194,95 @@
     document.querySelectorAll('.ik-shot [data-zoom]').forEach(function (b) { b.hidden = true; });
   }
 
-  /* 목차 현재 위치 */
+  /* 현재 장: 목차 · 장 눈금자 · 이 장에서 */
   var links = [].slice.call(document.querySelectorAll('.ik-toc a[href^="#"]'));
   var map = {};
   links.forEach(function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) map[t.id] = a; });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting && map[e.target.id]) {
-          links.forEach(function (a) { a.removeAttribute('aria-current'); });
-          map[e.target.id].setAttribute('aria-current', 'true');
-        }
+  var ticks = [].slice.call(document.querySelectorAll('.ik-ruler a[href^="#"]'));
+  var tickMap = {};
+  ticks.forEach(function (a, i) { tickMap[a.getAttribute('href').slice(1)] = i; });
+  var rulerPos = document.getElementById('ruler-pos');
+  var railHere = document.getElementById('rail-here');
+  var railTitle = document.getElementById('rail-title');
+  var spySections = [].slice.call(sheet.querySelectorAll('section.ik-chapter[id]'));
+  var bar = document.querySelector('.ik-bar');
+  var curId = null, curSub = null, railLinks = [], railHeads = [];
+  var offset = function () { return (bar ? bar.getBoundingClientRect().bottom : 90) + 28; };
+  var buildRail = function (sec) {
+    if (!railHere) return;
+    railHere.innerHTML = '';
+    railLinks = []; railHeads = [];
+    if (!sec || sec.id === 'cover') { if (railTitle) railTitle.textContent = '이 매뉴얼에서'; }
+    else if (railTitle) railTitle.textContent = '이 장에서';
+    var heads = sec ? [].slice.call(sec.querySelectorAll('h2[id]')) : [];
+    if (sec && sec.id === 'cover') heads = [];
+    heads.forEach(function (h) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + h.id; a.textContent = h.textContent.replace(/\s+/g, ' ').trim();
+      li.appendChild(a); railHere.appendChild(li); railLinks.push(a); railHeads.push(h);
+    });
+    if (sec && sec.id === 'cover') {
+      var qs = [].slice.call(sec.querySelectorAll('.ik-quick a'));
+      qs.forEach(function (q) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = q.getAttribute('href'); a.textContent = (q.querySelector('b') || q).textContent;
+        li.appendChild(a); railHere.appendChild(li);
       });
-    }, { rootMargin: '-90px 0px -65% 0px' });
-    Object.keys(map).forEach(function (id) { io.observe(document.getElementById(id)); });
-  }
+    }
+  };
+  var spy = function () {
+    var y = offset(), cur = null;
+    for (var i = 0; i < spySections.length; i++) {
+      var s = spySections[i];
+      if (s.hidden) continue;
+      if (s.getBoundingClientRect().top <= y) cur = s; else break;
+    }
+    if (!cur) cur = spySections.filter(function (s) { return !s.hidden; })[0] || null;
+    var shown = spySections.filter(function (s) { return !s.hidden; });
+    if (shown.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      var lastS = shown[shown.length - 1];
+      if (lastS.getBoundingClientRect().top < window.innerHeight * 0.6) cur = lastS;
+    }
+    var id = cur ? cur.id : null;
+    if (id !== curId) {
+      curId = id;
+      links.forEach(function (a) { a.removeAttribute('aria-current'); });
+      if (id && map[id]) map[id].setAttribute('aria-current', 'true');
+      var at = id in tickMap ? tickMap[id] : -1;
+      ticks.forEach(function (a, i) {
+        if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        a.classList.toggle('is-read', i < at);
+      });
+      if (rulerPos) rulerPos.textContent = at >= 0 ? (cur.getAttribute('data-num') || String(at + 1)) + ' / ' + ticks.length + '장' : '표지 · ' + ticks.length + '장';
+      buildRail(cur);
+      curSub = null;
+    }
+    var sub = null;
+    railHeads.forEach(function (h, i) { if (h.getBoundingClientRect().top <= y + 40) sub = i; });
+    if (sub !== curSub) {
+      curSub = sub;
+      railLinks.forEach(function (a, i) { if (i === sub) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
+  };
+  var spyQueued = false;
+  var spyLater = function () { if (spyQueued) return; spyQueued = true; window.requestAnimationFrame(function () { spyQueued = false; spy(); }); };
+  window.addEventListener('scroll', spyLater, { passive: true });
+  window.addEventListener('resize', spyLater);
+  window.addEventListener('hashchange', spyLater);
+  spy();
   var tocBox = document.getElementById('toc-box');
   var narrow = window.matchMedia('(max-width:900px)');
   if (tocBox && narrow.matches) tocBox.removeAttribute('open');
   links.forEach(function (a) { a.addEventListener('click', function () { if (tocBox && narrow.matches) tocBox.removeAttribute('open'); }); });
+  document.querySelectorAll('[data-find-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = document.getElementById('find');
+      if (!f) return;
+      if (tocBox) tocBox.setAttribute('open', '');
+      if (narrow.matches) tocBox.scrollIntoView({ block: 'start' });
+      f.focus(); f.select();
+    });
+  });
 
   /* 이 매뉴얼에서 찾기: 일치하지 않는 장은 접고, 찾은 말은 표시 */
   var find = document.getElementById('find');
@@ -253,6 +331,8 @@
       chapters.forEach(function (c) { c.hidden = false; });
       hideable.forEach(function (h) { h.hidden = false; });
       links.forEach(function (a) { a.classList.remove('is-miss'); });
+      ticks.forEach(function (a) { a.classList.remove('is-miss'); });
+      spyLater();
       state.textContent = ''; empty.hidden = true; return;
     }
     var n = 0;
@@ -260,11 +340,13 @@
       var ok = hits(c.textContent, ts);
       c.hidden = !ok;
       var a = map[c.id]; if (a) a.classList.toggle('is-miss', !ok);
+      if (c.id in tickMap) ticks[tickMap[c.id]].classList.toggle('is-miss', !ok);
       if (ok) { n++; markIn(c, ts); c.querySelectorAll('.ik-qa').forEach(function (d) { if (hits(d.textContent, ts)) d.open = true; }); }
     });
     hideable.forEach(function (h) { h.hidden = true; });
     state.textContent = n ? n + '개 장에서 찾았습니다 · Esc로 지우기' : '';
     empty.hidden = n > 0;
+    spyLater();
   };
   find.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(runFind, 140); });
   find.addEventListener('keydown', function (e) {

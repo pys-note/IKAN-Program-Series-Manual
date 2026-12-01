@@ -1,0 +1,3 @@
+Pretendard 1.3.9 (Kil Hyung-jin, https://github.com/orioncactus/pretendard)
+SIL Open Font License 1.1 (OFL-1.1) — https://scripts.sil.org/OFL
+매뉴얼 사이트가 인터넷 없이도 같은 글꼴로 보이도록 woff2 5종(400·500·600·700·800)을 그대로 넣었습니다. 글꼴 파일은 수정하지 않았습니다.
